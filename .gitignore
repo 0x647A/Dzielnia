@@ -1,0 +1,26 @@
+# Python
+backend/.venv/
+**/__pycache__/
+**/*.pyc
+backend/.pytest_cache/
+
+# Secrets and local settings
+backend/.env
+backend/.secret_key
+
+# Database (created by the app and seed.py)
+backend/inventory.db
+backend/inventory.db-journal
+
+# Tailwind standalone CLI binary (everyone downloads the one for their OS)
+backend/tailwindcss
+backend/tailwindcss-*
+
+# macOS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Claude Code local settings
+.claude/
