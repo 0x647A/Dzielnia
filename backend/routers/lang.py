@@ -4,16 +4,15 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 
 import auth as auth_utils
+import i18n
 
 router = APIRouter(tags=["language"], dependencies=[Depends(auth_utils.verify_csrf_token)])
-
-_SUPPORTED = {"pl", "en"}
 
 
 @router.post("/lang/{code}")
 def set_language(code: str, request: Request) -> RedirectResponse:
     """Save the chosen language to the session and redirect back to the calling page."""
-    if code in _SUPPORTED:
+    if code in i18n.SUPPORTED_LANGS:
         request.session["lang"] = code
     referer = request.headers.get("Referer", "")
     parsed = urlparse(referer)
