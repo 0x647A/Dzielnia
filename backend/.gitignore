@@ -1,0 +1,17 @@
+# Tailwind standalone CLI binary (everyone downloads the one for their OS)
+tailwindcss
+tailwindcss-*
+
+# Database
+inventory.db
+inventory.db-journal
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets: .env and the auto-generated per-machine session key (dev only)
+.env
+.secret_key

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{% if edited_user %}{{ t("page.edit_user") }}{% else %}{{ t("page.new_user") }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+  <a href="/admin/users" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline mb-4 inline-block">{{ t("admin.back_to_list") }}</a>
+
+  <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
+    <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-5">
+      {% if edited_user %}{{ t("page.edit_user") }}: {{ edited_user.name }}
+      {% else %}{{ t("page.new_user") }}{% endif %}
+    </h1>
+
+    <form method="post"
+          action="{% if edited_user %}/admin/users/{{ edited_user.id }}{% else %}/admin/users{% endif %}"
+          class="space-y-4">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+          {{ t("form.name") }} <span class="text-red-500">*</span>
+        </label>
+        <input type="text" name="name" required maxlength="100"
+               value="{{ form_data.name if form_data else (edited_user.name if edited_user else '') }}"
+               class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+          {{ t("form.email") }} <span class="text-red-500">*</span>
+        </label>
+        <input type="email" name="email" required maxlength="255"
+               value="{{ form_data.email if form_data else (edited_user.email if edited_user else '') }}"
+               class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
+          {{ t("form.password") }}
+          {% if not edited_user %}<span class="text-red-500">*</span>{% endif %}
+        </label>
+        <input type="password" name="password" maxlength="72"
+               {% if not edited_user %}required{% endif %}
+               class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        {% if edited_user %}
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ t("form.password_edit_hint") }}</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">{{ t("form.role") }}</label>
+        {% if edited_user and edited_user.id == user.id %}
+        {# Admins can't change their own role, so show it as read-only #}
+        <input type="hidden" name="role" value="{{ edited_user.role.value }}" />
+        <p class="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2">
+          {{ t("role." ~ edited_user.role.value) }}
+        </p>
+        <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">{{ t("error.cannot_change_own_role") }}</p>
+        {% else %}
+        <select name="role"
+                class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          {% set current_role = form_data.role if form_data else (edited_user.role.value if edited_user else "user") %}
+          <option value="user" {% if current_role == "user" %}selected{% endif %}>{{ t("role.user") }}</option>
+          <option value="superuser" {% if current_role == "superuser" %}selected{% endif %}>{{ t("role.superuser") }}</option>
+        </select>
+        {% endif %}
+      </div>
+
+      {% if error_key %}
+      <p class="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">
+        {{ t(error_key) }}
+      </p>
+      {% endif %}
+
+      <div class="flex gap-3 pt-1">
+        <button type="submit"
+                class="flex-1 bg-indigo-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-indigo-700 transition-colors">
+          {% if edited_user %}{{ t("admin.save_changes") }}{% else %}{{ t("admin.add_user_btn") }}{% endif %}
+        </button>
+        <a href="/admin/users"
+           class="flex-1 text-center bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 rounded-lg py-2 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+          {{ t("admin.cancel") }}
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

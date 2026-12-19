@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t("page.admin_users_title") }} | {{ t("site.title") }}{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-xl font-bold text-gray-800 dark:text-gray-100">{{ t("page.admin_users_title") }}</h1>
+  <a href="/admin/users/new"
+     class="text-sm px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium">
+    {{ t("admin.add_user") }}
+  </a>
+</div>
+
+{% if not users %}
+<p class="text-center text-gray-400 dark:text-gray-500 py-12">{{ t("admin.no_users") }}</p>
+{% endif %}
+
+<div class="space-y-2">
+  {% for u in users %}
+  <div id="user-{{ u.id }}" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <p class="font-medium text-gray-800 dark:text-gray-100">
+        {{ u.name }}
+        {% if u.id == user.id %}
+        <span class="ml-1 text-xs text-gray-400 dark:text-gray-500">({{ t("user.you") }})</span>
+        {% endif %}
+      </p>
+      <p class="text-sm text-gray-500 dark:text-gray-400">{{ u.email }}</p>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <span class="text-xs px-2.5 py-1 rounded-full font-semibold
+        {% if u.role == "superuser" %}bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400
+        {% else %}bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300{% endif %}">
+        {{ t("role." ~ u.role.value) }}
+      </span>
+      <a href="/admin/users/{{ u.id }}/edit"
+         class="text-xs px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+        {{ t("admin.edit") }}
+      </a>
+      <button
+        hx-delete="/admin/users/{{ u.id }}"
+        hx-target="#user-{{ u.id }}"
+        hx-swap="outerHTML"
+        hx-confirm="{{ t('confirm.delete_user', name=u.name) }}"
+        {% if u.id == user.id %}disabled{% endif %}
+        class="text-xs px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-800/50 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+        {{ t("admin.delete") }}
+      </button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

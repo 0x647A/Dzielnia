@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{% block title %}{{ t("site.title") }}{% endblock %}</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <link rel="icon" href="/static/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  {# htmx 2.0.3, update from https://htmx.org/docs/#installing #}
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 min-h-screen">
+
+{% if user %}
+<nav class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 shadow-sm">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6 flex-wrap">
+      <a href="/items" class="text-lg font-bold text-indigo-600 dark:text-indigo-400 shrink-0">{{ t("site.title") }}</a>
+      <div class="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-300">
+        <a href="/items" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">{{ t("nav.items") }}</a>
+        <a href="/reservations/my" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">{{ t("nav.my_reservations") }}</a>
+        {% if user.role == "superuser" %}
+        <span class="text-gray-300 dark:text-gray-600 select-none">|</span>
+        <a href="/admin/items" class="text-indigo-500 dark:text-indigo-400 font-medium hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">{{ t("nav.admin_items") }}</a>
+        <a href="/admin/reservations" class="text-indigo-500 dark:text-indigo-400 font-medium hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">{{ t("nav.admin_reservations") }}</a>
+        <a href="/admin/users" class="text-indigo-500 dark:text-indigo-400 font-medium hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors">{{ t("nav.admin_users") }}</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="flex items-center gap-3 text-sm shrink-0">
+      <span class="text-gray-700 dark:text-gray-200 font-medium">
+        {{ user.name }}
+        {% if user.role == "superuser" %}
+        <span class="ml-1 text-xs bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-400 px-2 py-0.5 rounded-full">admin</span>
+        {% endif %}
+      </span>
+
+      {# Language switch: the active language is plain text, the other one is a POST form button #}
+      <div class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500">
+        {% if lang == "pl" %}
+        <span class="font-semibold text-gray-700 dark:text-gray-200">PL</span>
+        <span>|</span>
+        <form method="post" action="/lang/en" class="inline">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">EN</button>
+        </form>
+        {% else %}
+        <form method="post" action="/lang/pl" class="inline">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">PL</button>
+        </form>
+        <span>|</span>
+        <span class="font-semibold text-gray-700 dark:text-gray-200">EN</span>
+        {% endif %}
+      </div>
+
+      {# Dark mode toggle #}
+      <button id="theme-toggle"
+              onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light');document.getElementById('theme-icon').textContent=d?'☀️':'🌙';"
+              class="text-base px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              title="{{ t('nav.toggle_theme') }}">
+        <span id="theme-icon">🌙</span>
+      </button>
+      <script>
+        if (document.documentElement.classList.contains('dark')) {
+          document.getElementById('theme-icon').textContent = '☀️';
+        }
+      </script>
+
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="text-xs text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400 border border-gray-200 dark:border-gray-700 px-2 py-1 rounded transition-colors">
+          {{ t("nav.logout") }}
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+<main class="max-w-6xl mx-auto px-4 py-8">
+  {% if flash %}
+  <div class="mb-5 px-4 py-3 rounded-lg text-sm border
+    {% if flash.type == 'error' %}bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-700 dark:text-red-400
+    {% else %}bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-400{% endif %}">
+    {{ t(flash.message) }}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<script>
+  {# Inject CSRF token into every HTMX request (hx-post, hx-delete, etc.)
+     The meta tag is always present, so this works on every page. #}
+  document.addEventListener('htmx:configRequest', function(evt) {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) evt.detail.headers['X-CSRF-Token'] = meta.content;
+  });
+</script>
+</body>
+</html>
