@@ -1,0 +1,47 @@
+{% set status_cls = {
+  "pending": "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400",
+  "approved": "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
+  "rejected": "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+} %}
+
+<div id="reservation-{{ r.id }}" class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+  {% if error_key %}
+  <div class="mb-3 text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">{{ t(error_key) }}</div>
+  {% endif %}
+
+  <div class="flex items-start justify-between gap-4">
+    <div class="min-w-0">
+      <p class="font-semibold text-gray-800 dark:text-gray-100">
+        {{ field(r.item, "name") if r.item else t("reservation.item_fallback") ~ r.item_id }}
+      </p>
+      <p class="text-sm text-gray-600 dark:text-gray-300 mt-0.5">
+        <span class="font-medium">{{ r.user.name if r.user else "?" }}</span>
+        <span class="text-gray-400 dark:text-gray-500">({{ r.user.email if r.user else "?" }})</span>
+      </p>
+      <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{{ r.date_from }} → {{ r.date_to }}</p>
+      <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{{ t("reservation.submitted_on") }} {{ r.created_at.strftime("%d.%m.%Y") }}</p>
+    </div>
+    <span class="shrink-0 text-xs px-3 py-1.5 rounded-full font-semibold {{ status_cls.get(r.status.value, '') }}">
+      {{ t("status." ~ r.status.value) }}
+    </span>
+  </div>
+
+  {% if r.status.value == "pending" %}
+  <div class="flex gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
+    <button
+      hx-post="/admin/reservations/{{ r.id }}/approve"
+      hx-target="#reservation-{{ r.id }}"
+      hx-swap="outerHTML"
+      class="px-4 py-1.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+      {{ t("admin.approve") }}
+    </button>
+    <button
+      hx-post="/admin/reservations/{{ r.id }}/reject"
+      hx-target="#reservation-{{ r.id }}"
+      hx-swap="outerHTML"
+      class="px-4 py-1.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+      {{ t("admin.reject") }}
+    </button>
+  </div>
+  {% endif %}
+</div>
