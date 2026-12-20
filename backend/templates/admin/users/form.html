@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{% if edited_user %}{{ t("page.edit_user") }}{% else %}{{ t("page.new_user") }}{% endif %}{% endblock %}
+{% block title %}{% if edited_user %}{{ t("page.edit_user") }}{% else %}{{ t("page.new_user") }}{% endif %} | {{ t("site.title") }}{% endblock %}
 
 {% block content %}
 <div class="max-w-lg mx-auto">
