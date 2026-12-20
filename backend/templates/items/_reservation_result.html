@@ -1,0 +1,14 @@
+{% if success %}
+<div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 text-green-800 dark:text-green-400 text-sm">
+  <p class="font-medium">{{ t("reservation.submitted_title") }}</p>
+  <p class="mt-1 text-green-700 dark:text-green-400">{{ t("reservation.submitted_note") }}
+    <a href="/reservations/my" class="underline font-medium">{{ t("reservation.my_link_label") }}</a>.
+  </p>
+</div>
+{% endif %}
+
+{% if error_key %}
+<div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-4 py-3 text-red-700 dark:text-red-400 text-sm mb-4">
+  {{ t(error_key) }}
+</div>
+{% endif %}
