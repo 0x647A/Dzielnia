@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{{ t("login.title") }}</title>
+  <script>
+    (function(){
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <link rel="icon" href="/static/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 min-h-screen flex items-center justify-center relative">
+
+<div class="absolute top-4 right-4 flex items-center gap-2">
+  {# Language switcher #}
+  <div class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1">
+    {% if lang == "pl" %}
+    <span class="font-semibold text-gray-700 dark:text-gray-200">PL</span>
+    <span>|</span>
+    <form method="post" action="/lang/en" class="inline">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">EN</button>
+    </form>
+    {% else %}
+    <form method="post" action="/lang/pl" class="inline">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">PL</button>
+    </form>
+    <span>|</span>
+    <span class="font-semibold text-gray-700 dark:text-gray-200">EN</span>
+    {% endif %}
+  </div>
+
+  {# Dark mode toggle #}
+  <button id="theme-toggle"
+          onclick="var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light');document.getElementById('theme-icon').textContent=d?'☀️':'🌙';"
+          class="text-base px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          title="{{ t('nav.toggle_theme') }}">
+    <span id="theme-icon">🌙</span>
+  </button>
+  <script>
+    if (document.documentElement.classList.contains('dark')) {
+      document.getElementById('theme-icon').textContent = '☀️';
+    }
+  </script>
+</div>
+
+<div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 w-full max-w-sm">
+  <div class="text-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">{{ t("login.title") }}</h1>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ t("login.subtitle") }}</p>
+  </div>
+
+  <form method="post" action="/login" class="space-y-4">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}" />
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">{{ t("login.email") }}</label>
+      <input
+        type="email"
+        name="email"
+        required
+        autofocus
+        maxlength="255"
+        placeholder="{{ t('login.placeholder_email') }}"
+        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">{{ t("login.password") }}</label>
+      <input
+        type="password"
+        name="password"
+        required
+        maxlength="72"
+        placeholder="••••••••"
+        class="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+      />
+    </div>
+
+    {% if error_key %}
+    <p class="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg px-3 py-2">
+      {{ t(error_key) }}
+    </p>
+    {% endif %}
+
+    <button
+      type="submit"
+      class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-sm font-semibold transition-colors"
+    >
+      {{ t("login.submit") }}
+    </button>
+  </form>
+</div>
+
+</body>
+</html>
